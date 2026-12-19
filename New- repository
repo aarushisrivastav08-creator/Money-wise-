@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyWise | Pocket Money Tracker</title>
+<style>
+:root{--ink:#172033;--muted:#6b7280;--line:#e7eaf0;--bg:#f5f7fb;--purple:#6657e8;--purple2:#eeeaff;--green:#15966a;--red:#d9536f;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#28245f,#6555e8);color:#fff;padding:24px max(20px,calc((100% - 1120px)/2))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:23px;font-weight:800;letter-spacing:.2px}.brand span{color:#c8c2ff}.tag{font-size:12px;background:#ffffff22;padding:7px 11px;border-radius:30px}
+header p{margin:7px 0 0;color:#e1dfff;font-size:14px}.wrap{max-width:1120px;margin:24px auto;padding:0 18px}
+h2{font-size:17px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 20px #202b4b08}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600}.stat-value{font-size:25px;font-weight:800;margin-top:8px}.stat-note{font-size:12px;color:var(--muted);margin-top:5px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:18px}.section{margin-top:18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#50596b;margin-bottom:6px}input,select,button{font:inherit}input,select{width:100%;border:1px solid #dfe3ec;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6657e81a}
+.full{grid-column:1/-1}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--purple);color:white;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#f0efff;color:#5044c5}.btn.danger{background:#fff0f2;color:#b83250;padding:7px 9px}.btn.small{padding:7px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin-top:9px}
+.goal-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.progress{height:12px;background:#eeeef5;border-radius:20px;overflow:hidden;margin:13px 0 8px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#6d5ce9,#26b68a);border-radius:20px;transition:width .25s}
+.goal-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.alert{padding:12px 13px;border-radius:11px;background:#f4f2ff;color:#40378f;font-size:13px;margin:9px 0}.alert.green{background:#eaf8f1;color:#146b4d}.alert.orange{background:#fff5e9;color:#885116}
+.chart-wrap{display:flex;align-items:center;gap:20px;min-height:180px}.donut{width:150px;height:150px;border-radius:50%;background:#e9eaf0;position:relative;flex:0 0 150px}.donut:after{content:"";position:absolute;inset:29px;background:white;border-radius:50%}.legend{display:grid;gap:9px;font-size:12px;color:#596174}.legend-row{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{max-width:190px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#7b8291;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #f0f1f5}tr:last-child td{border-bottom:0}.money-in{color:var(--green);font-weight:700}.money-out{color:var(--red);font-weight:700}.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:#9298a5;font-size:11px;padding:25px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.wrap{margin-top:16px}.stat-value{font-size:21px}.chart-wrap{gap:13px}.donut{width:125px;height:125px;flex-basis:125px}.donut:after{inset:25px}table{font-size:12px}.table-scroll{overflow-x:auto}td,th{white-space:nowrap}}
+@media(max-width:420px){.grid{gap:9px}.card{padding:13px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.tag{display:none}.chart-wrap{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">◈ Money<span>Wise</span></div><div class="tag">STUDENT MONEY TRACKER</div></div>
+ <p>Make every rupee count. Track today, save for tomorrow.</p>
+</header>
+<main class="wrap">
+ <section class="grid">
+  <div class="card"><div class="stat-label">TOTAL RECEIVED</div><div class="stat-value" id="income">₹0</div><div class="stat-note">All money received</div></div>
+  <div class="card"><div class="stat-label">TOTAL SPENT</div><div class="stat-value" id="spent">₹0</div><div class="stat-note">All recorded expenses</div></div>
+  <div class="card"><div class="stat-label">CURRENT BALANCE</div><div class="stat-value" id="balance">₹0</div><div class="stat-note">Money in minus money out</div></div>
+  <div class="card"><div class="stat-label">SAVINGS GOAL</div><div class="stat-value" id="goalStat">0%</div><div class="stat-note">Progress towards your target</div></div>
+ </section>
+ <section class="layout">
+  <div class="card">
+   <h2 id="formTitle">＋ Add a transaction</h2>
+   <form id="entryForm">
+    <div class="form-grid">
+     <div><label for="date">DATE</label><input id="date" type="date" required></div>
+     <div><label for="type">MONEY IN / OUT</label><select id="type"><option value="in">Money received</option><option value="out">Money spent</option></select></div>
+     <div><label for="category">CATEGORY</label><select id="category" required><option value="">Choose category</option><option>Pocket money</option><option>Food & snacks</option><option>Travel</option><option>Books & school</option><option>Entertainment</option><option>Other</option></select></div>
+     <div><label for="amount">AMOUNT (₹)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 100" required></div>
+     <div class="full"><label for="note">NOTE (OPTIONAL)</label><input id="note" type="text" maxlength="70" placeholder="What was it for?"></div>
+     <div class="full actions"><button class="btn" type="submit" id="saveBtn">Add transaction</button><button class="btn secondary" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+    </div>
+   </form>
+   <div class="hint">Use fictional or sample information. Your entries are saved in this browser.</div>
+  </div>
+  <div class="card">
+   <h2>🎯 Your savings goal</h2>
+   <form id="goalForm" class="form-grid">
+    <div><label for="goalName">GOAL NAME</label><input id="goalName" maxlength="35" placeholder="e.g. New headphones"></div>
+    <div><label for="target">TARGET AMOUNT (₹)</label><input id="target" type="number" min="1" step="0.01" placeholder="2000" required></div>
+    <div><label for="goalDate">TARGET DATE</label><input id="goalDate" type="date" required></div>
+    <div class="actions" style="align-items:end"><button class="btn" type="submit">Save goal</button></div>
+   </form>
+   <div class="goal-head" style="margin-top:18px"><strong id="goalTitle">My savings goal</strong><strong id="goalPercent">0%</strong></div>
+   <div class="progress"><div id="progressBar"></div></div>
+   <div class="goal-meta"><span id="savedText">₹0 saved</span><span id="targetText">Target: ₹0</span></div>
+   <div id="goalMessage" class="hint">Set a target and date to start tracking your goal.</div>
+  </div>
+ </section>
+ <section class="layout section">
+  <div class="card"><h2>📊 Spending by category</h2><div class="chart-wrap"><div class="donut" id="donut"></div><div class="legend" id="legend"><span>No expenses recorded yet.</span></div></div></div>
+  <div class="card"><h2>💡 Smart money alerts</h2><div id="alerts"><div class="alert">Add transactions and set a goal to receive useful money tips.</div></div></div>
+ </section>
+ <section class="card section">
+  <h2>Transaction history</h2>
+  <div class="toolbar">
+   <input id="search" type="search" placeholder="Search notes or category">
+   <select id="filterType"><option value="all">All transactions</option><option value="in">Money received</option><option value="out">Money spent</option></select>
+   <input id="fromDate" type="date" aria-label="From date">
+   <input id="toDate" type="date" aria-label="To date">
+   <button class="btn secondary small" id="clearFilters" type="button">Clear filters</button>
+  </div>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th>Action</th></tr></thead><tbody id="history"></tbody></table></div>
+  <div class="hint" id="recordCount"></div>
+ </section>
+</main>
+<footer>MoneyWise • A student project demo • Data stays in this browser using local storage</footer>
+<script>
+const $ = id => document.getElementById(id);
+const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const money = n => "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const safeRead = (key, fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } };
+let entries=safeRead("moneywise_entries",[]);
+let goal=safeRead("moneywise_goal",{name:"",target:0,date:""});
+let editingId=null;
+$("date").value=today();
+const colors=["#6657e8","#21a67a","#f2a541","#e46b87","#4b9bd5","#8b7cae"];
+function save(){localStorage.setItem("moneywise_entries",JSON.stringify(entries));localStorage.setItem("moneywise_goal",JSON.stringify(goal));}
+function totals(){let income=0,spent=0;entries.forEach(e=>e.type==="in"?income+=e.amount:spent+=e.amount);return {income,spent,balance:income-spent};}
+function render(){
+ const t=totals();$("income").textContent=money(t.income);$("spent").textContent=money(t.spent);$("balance").textContent=money(t.balance);
+ const progress=goal.target>0?Math.min(100,Math.max(0,t.balance/goal.target*100)):0;
+ $("goalStat").textContent=Math.round(progress)+"%";$("goalPercent").textContent=Math.round(progress)+"%";$("progressBar").style.width=progress+"%";
+ $("goalTitle").textContent=goal.name||"My savings goal";$("savedText").textContent=money(Math.max(0,t.balance))+" saved";$("targetText").textContent="Target: "+money(goal.target);
+ if(goal.target>0){const left=Math.max(0,goal.target-t.balance);$("goalMessage").textContent=left===0?"🎉 Goal reached! Great planning.":money(left)+" left to reach your goal.";}else $("goalMessage").textContent="Set a target and date to start tracking your goal.";
+ renderChart();renderAlerts(t);renderHistory();
+}
+function renderChart(){
+ const totalsBy={};entries.filter(e=>e.type==="out").forEach(e=>totalsBy[e.category]=(totalsBy[e.category]||0)+e.amount);
+ const list=Object.entries(totalsBy).sort((a,b)=>b[1]-a[1]);const total=list.reduce((s,x)=>s+x[1],0);
+ if(!total){$("donut").style.background="#e9eaf0";$("legend").innerHTML="<span>No expenses recorded yet.</span>";return;}
+ let start=0,stops=[];list.forEach((x,i)=>{let end=start+x[1]/total*100;stops.push(`${colors[i%colors.length]} ${start}% ${end}%`);start=end;});
+ $("donut").style.background=`conic-gradient(${stops.join(",")})`;
+ $("legend").innerHTML=list.map((x,i)=>`<div class="legend-row"><span class="dot" style="background:${colors[i%colors.length]}"></span><span>${escapeHtml(x[0])}: <b>${money(x[1])}</b> (${Math.round(x[1]/total*100)}%)</span></div>`).join("");
+}
+function renderAlerts(t){
+ let messages=[];
+ if(goal.target>0&&goal.date){
+  const now=new Date(today()+"T00:00:00"),end=new Date(goal.date+"T00:00:00");
+  const days=Math.ceil((end-now)/86400000),left=Math.max(0,goal.target-t.balance);
+  if(days>0&&left>0)messages.push(`<div class="alert green">Save <b>${money(left/days)} a day</b> to reach “${escapeHtml(goal.name||"your goal")}” in ${days} day${days===1?"":"s"}.</div>`);
+  else if(left===0)messages.push('<div class="alert green">Your savings goal is reached. Well done!</div>');
+  else if(days<0&&left>0)messages.push(`<div class="alert orange">Your target date has passed. You still need ${money(left)} to reach your goal.</div>`);
+  else if(days===0&&left>0)messages.push(`<div class="alert orange">Your target date is today. You need ${money(left)} more to reach your goal.</div>`);
+ }
+ const outs=entries.filter(e=>e.type==="out"),total=outs.reduce((s,e)=>s+e.amount,0);
+ if(total>0){let by={};outs.forEach(e=>by[e.category]=(by[e.category]||0)+e.amount);let top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];messages.push(`<div class="alert"> ${escapeHtml(top[0])} makes up <b>${Math.round(top[1]/total*100)}%</b> of your spending (${money(top[1])} of ${money(total)}).</div>`);}
+ const last=entries.filter(e=>e.type==="out").map(e=>e.date).sort().pop();
+ if(last){const days=Math.floor((new Date(today()+"T00:00:00")-new Date(last+"T00:00:00"))/86400000);if(days>=7)messages.push(`<div class="alert orange">No expense has been recorded for ${days} days. Check that your tracker is up to date.</div>`);}
+ if(!messages.length)messages.push('<div class="alert">Add expenses and set a dated savings goal to unlock personalised alerts.</div>');
+ $("alerts").innerHTML=messages.join("");
+}
+function renderHistory(){
+ const query=$("search").value.trim().toLowerCase(),type=$("filterType").value,from=$("fromDate").value,to=$("toDate").value;
+ const rows=[...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).filter(e=>(type==="all"||e.type===type)&&(!from||e.date>=from)&&(!to||e.date<=to)&&(!query||(e.category+" "+e.note).toLowerCase().includes(query)));
+ $("history").innerHTML=rows.length?rows.map(e=>`<tr><td>${e.date}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.note||"—")}</td><td class="${e.type==="in"?"money-in":"money-out"}">${e.type==="in"?"+":"−"}${money(e.amount)}</td><td><div class="actions"><button class="btn secondary small" onclick="editEntry('${e.id}')">Edit</button><button class="btn danger small" onclick="deleteEntry('${e.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="5" class="empty">No matching transactions. Add your first entry above.</td></tr>';
+ $("recordCount").textContent=`Showing ${rows.length} of ${entries.length} saved transaction(s).`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("entryForm").addEventListener("submit",e=>{
+ e.preventDefault();const date=$("date").value,type=$("type").value,category=$("category").value,amount=Number($("amount").value),note=$("note").value.trim();
+ if(!date||!category||!Number.isFinite(amount)||amount<=0){alert("Please enter a valid date, category and positive amount.");return;}
+ const parsed=new Date(date+"T00:00:00");if(Number.isNaN(parsed.getTime())||date>today()){alert("Please enter a valid date that is not in the future.");return;}
+ if(editingId){const item=entries.find(x=>x.id===editingId);if(item)Object.assign(item,{date,type,category,amount,note});}
+ else entries.push({id:String(Date.now())+Math.random().toString(16).slice(2),date,type,category,amount,note,created:Date.now()});
+ save();resetForm();render();
+});
+function resetForm(){editingId=null;$("entryForm").reset();$("date").value=today();$("formTitle").textContent="＋ Add a transaction";$("saveBtn").textContent="Add transaction";$("cancelEdit").hidden=true;}
+window.editEntry=id=>{const e=entries.find(x=>x.id===id);if(!e)return;editingId=id;$("date").value=e.date;$("type").value=e.type;$("category").value=e.category;$("amount").value=e.amount;$("note").value=e.note;$("formTitle").textContent="✎ Edit transaction";$("saveBtn").textContent="Save changes";$("cancelEdit").hidden=false;window.scrollTo({top:0,behavior:"smooth"});};
+window.deleteEntry=id=>{if(confirm("Delete this transaction?")){entries=entries.filter(e=>e.id!==id);save();if(editingId===id)resetForm();render();}};
+$("cancelEdit").addEventListener("click",resetForm);
+$("goalForm").addEventListener("submit",e=>{e.preventDefault();const target=Number($("target").value),date=$("goalDate").value;if(!Number.isFinite(target)||target<=0||!date||date<today()){alert("Enter a positive target and a target date of today or later.");return;}goal={name:$("goalName").value.trim(),target,date};save();render();});
+["search","filterType","fromDate","toDate"].forEach(id=>$(id).addEventListener("input",renderHistory));
+$("clearFilters").addEventListener("click",()=>{$("search").value="";$("filterType").value="all";$("fromDate").value="";$("toDate").value="";renderHistory();});
+$("goalName").value=goal.name||"";$("target").value=goal.target||"";$("goalDate").value=goal.date||"";render();
+</script>
+</body>
+</html>
